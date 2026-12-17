@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101714">
+  <title>InspectAI | Quality operations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="InspectAI home">
+        <span class="brand-mark">I</span>
+        <span><strong>inspect<span>ai</span></strong><small>QUALITY OPERATIONS</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span>Overview</a>
+        <a class="nav-link" href="#stations"><span class="nav-icon">⌗</span>Stations</a>
+        <a class="nav-link" href="#quality"><span class="nav-icon">⌁</span>Quality analytics</a>
+        <a class="nav-link" href="#inspections"><span class="nav-icon">◎</span>Inspections</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="pulse"></span><span><b>System online</b><small>Local inspection network</small></span></div>
+        <div class="sidebar-foot">INSPECTAI <span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <b>Overview</b></div>
+        <div class="top-actions">
+          <div class="live-status"><span class="pulse"></span> LIVE</div>
+          <button class="button button-quiet" id="refresh-button" type="button" aria-label="Refresh dashboard">↻ <span>Refresh</span></button>
+          <a class="button button-primary" href="/api/export-csv">↓ <span>Export report</span></a>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">PRODUCTION QUALITY</p>
+          <h1>Good morning, quality team<span class="heading-dot">.</span></h1>
+          <p class="subheading">Your production line at a glance. Keep every unit in spec.</p>
+        </div>
+        <div class="heading-meta"><span class="demo-badge" id="demo-badge">DEMO DATA</span><span id="current-date"></span></div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Inspection summary">
+        <article class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Units inspected</span><span class="kpi-icon cyan">◎</span></div>
+          <div class="kpi-value" id="kpi-total">—</div><div class="kpi-caption">All recorded inspections</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Pass rate</span><span class="kpi-icon green">↗</span></div>
+          <div class="kpi-value" id="kpi-pass-rate">—</div><div class="kpi-caption"><span class="text-green" id="kpi-pass-count">—</span> units passed inspection</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Needs attention</span><span class="kpi-icon amber">!</span></div>
+          <div class="kpi-value" id="kpi-attention">—</div><div class="kpi-caption">Rework, reject or manual hold</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Stations online</span><span class="kpi-icon green">⌗</span></div>
+          <div class="kpi-value" id="kpi-stations">—</div><div class="kpi-caption" id="kpi-station-caption">Across all production lines</div>
+        </article>
+      </section>
+
+      <section class="panel station-panel" id="stations">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SHOP FLOOR</p><h2>Inspection stations</h2></div>
+          <button class="button button-outline" id="station-toggle" type="button">＋ Add station</button>
+        </div>
+        <form class="station-form hidden" id="station-form">
+          <label>Station ID<input name="station_id" placeholder="STN-06" required maxlength="40"></label>
+          <label>Line<input name="line" placeholder="Line A" required maxlength="80"></label>
+          <label>Location<input name="location" placeholder="Inspection cell"></label>
+          <label>Rated units/min<input name="rated_throughput_upm" type="number" min="1" value="50" required></label>
+          <button class="button button-primary" type="submit">Register</button>
+        </form>
+        <div class="station-table-wrap">
+          <table>
+            <thead><tr><th>STATION</th><th>LINE</th><th>THROUGHPUT</th><th>LIGHT</th><th>CAMERA</th><th>STATUS</th></tr></thead>
+            <tbody id="station-rows"><tr><td colspan="6" class="empty-state">Loading station data…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="analytics-grid" id="quality">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">STATISTICAL PROCESS CONTROL</p><h2>Defect rate by batch</h2></div>
+            <span class="chart-legend"><i></i> Defect rate <b>—</b> 3-sigma limits</span>
+          </div>
+          <div class="chart-wrap"><canvas id="spc-chart" aria-label="Batch defect rates and control limits"></canvas></div>
+          <div class="chart-footer"><span>3-sigma p-chart</span><span id="spc-center">Center line —</span></div>
+        </article>
+        <article class="panel pareto-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ROOT-CAUSE SIGNAL</p><h2>Defect Pareto</h2></div><span class="subtle-tag">ALL-TIME</span></div>
+          <div id="pareto-list" class="pareto-list"><div class="empty-state">No defect data yet.</div></div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel" id="inspections">
+          <div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent inspections</h2></div><span class="subtle-tag">LATEST 8</span></div>
+          <div class="activity-list" id="inspection-list"><div class="empty-state">Loading inspections…</div></div>
+        </article>
+        <article class="panel alert-panel">
+          <div class="panel-heading"><div><p class="eyebrow">LIVE MONITORING</p><h2>Station alerts</h2></div><span class="alert-count" id="alert-count">0</span></div>
+          <div class="alert-list" id="alert-list"><div class="empty-state">No active alerts.</div></div>
+        </article>
+      </section>
+
+      <section class="panel inspect-panel">
+        <div class="panel-heading"><div><p class="eyebrow">IMAGE CLASSIFICATION</p><h2>Inspect a product image</h2></div><span class="subtle-tag classifier-status" id="classifier-status">CHECKING MODEL</span></div>
+        <div class="inspection-content">
+          <form id="inspection-form" class="inspection-form">
+            <label class="upload-zone" for="image-input">
+              <span class="upload-icon">↑</span><strong>Choose an inspection image</strong>
+              <span>JPEG, PNG or WebP · images are processed locally</span>
+              <input id="image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+            </label>
+            <div class="inspection-fields">
+              <label>Station<select name="station_id" id="inspection-station" required></select></label>
+              <label>Batch code <span class="optional">(optional)</span><input name="batch_code" placeholder="e.g. LOT-2026-001"></label>
+              <button class="button button-primary" type="submit">Run inspection <span>→</span></button>
+            </div>
+          </form>
+          <div class="inspection-result hidden" id="inspection-result" role="status"></div>
+        </div>
+        <p class="model-note" id="model-note" role="status"></p>
+      </section>
+      <footer class="footer"><span>InspectAI · Manufacturing quality intelligence</span><span>Local data storage · No external image upload</span></footer>
+    </main>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+</body>
+</html>
